@@ -1,25 +1,27 @@
-import { Attachment } from "models/attachment";
-import { AttachmentRepo } from "../infrastructure/attachment/AttachmentRepo";
-import { AttachmentModels } from "../dto/attachment.model";
+import { Attachment } from "@models/attachment";
 import Elysia from "elysia";
+import { AttachmentModels } from "../dto/attachment.model";
+import { AttachmentRepo } from "../infrastructure/attachment";
 
-
-
-export const AttachmentRouter = new Elysia({ prefix: "/file" })
-  .post("/attach", async ({ body }) => {
+export const AttachmentRouter = new Elysia({ prefix: "/file" }).post(
+  "/attach",
+  async ({ body }) => {
     const savedPath = `/uploads/${Date.now()}-${body.file.name}`;
     await Bun.write(`.${savedPath}`, body.file);
 
-    const uploadAttachment: Attachment = {
-        uuid: crypto.randomUUID(),
-        ownerUuid: body.ownerUuid,
-        courseUuid: body.courseUuid,
-        assignmentUuid: body.assignmentUuid,
-        file: savedPath,
-        name: body.file.name,
-        mime: body.file.type,
-    };
+    const uploadAttachment = new Attachment(
+      crypto.randomUUID(),
+      body.ownerUuid,
+      body.courseUuid,
+      body.assignmentUuid,
+      savedPath,
+      body.file.name,
+      body.file.type,
+    );
 
-    return await attachmentRepo.create(uploadAttachment);
+    return await AttachmentRepo.create(uploadAttachment);
+  },
+  {
+    body: AttachmentModels.UploadAttachment,
   },
 );

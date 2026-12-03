@@ -3,7 +3,9 @@ import Logger from "@logging";
 import { Course } from "@models/course";
 import { User } from "@models/user";
 import { Assignment } from "@models/assignment";
-import { IAssignmentRepo } from "../infrastructure/user/IAssignmentRepo";
+import { IAssignmentRepo } from "../infrastructure/assignment/IAssignmentRepo";
+import { IAttachmentRepo } from "../infrastructure/attachment/IAttachmentRepo";
+import { ICourseRepo } from "../infrastructure/course/ICourseRepo";
 
 // AI Slop detected?
 // @todo: Review this code and fix it
@@ -12,6 +14,7 @@ export class AssignmentService {
   constructor(
     private assignmentRepo: IAssignmentRepo,
     private courseRepo: ICourseRepo,
+    private attachmentRepo: IAttachmentRepo,
     private logger: Logger,
   ) {}
 
