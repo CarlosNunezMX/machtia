@@ -1,5 +1,5 @@
 import Elysia from "elysia";
-import { cors } from "@elysiajs/cors";
+import { cors } from "@elysia/cors";
 import { openapi } from "@elysia/openapi";
 import { AuthRouter } from "./auth.router";
 import { HttpError } from "@errors/shared/Error";
