@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="402" height="211" viewBox="0 0 402 211" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 1">
+<path id="Rectangle 2" d="M0 0H402V195C402 203.837 394.837 211 386 211H16C7.16345 211 0 203.837 0 195V0Z" fill="#AC233E"/>
+<mask id="mask0_0_92" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="402" height="211">
+<path id="Rectangle 3" d="M0 0H402V195C402 203.837 394.837 211 386 211H16C7.16345 211 0 203.837 0 195V0Z" fill="#8F3647"/>
+</mask>
+<g mask="url(#mask0_0_92)">
+<path id="Vector" d="M238 196.5H352.979M383.64 196.5H391.305M238 165.45V79.05C238 77.9759 238.485 76.9457 239.347 76.1862C240.21 75.4267 241.379 75 242.599 75H386.706C387.926 75 389.096 75.4267 389.958 76.1862C390.821 76.9457 391.305 77.9759 391.305 79.05V165.45C391.305 166.524 390.821 167.554 389.958 168.314C389.096 169.073 387.926 169.5 386.706 169.5H242.599C241.379 169.5 240.21 169.073 239.347 168.314C238.485 167.554 238 166.524 238 165.45Z" stroke-width="10" stroke-linecap="round" stroke="#BDBDBD" style="mix-blend-mode:multiply"/>
+</g>
+<g id="Frame 1">
+</g>
+</g>
+</svg>

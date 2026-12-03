@@ -124,6 +124,9 @@ export const attachmentTable = pgTable("Attachment", {
   assignemntUuid: uuid("assignmentUuid")
     .notNull()
     .references(() => assignmentTable.uuid, { onDelete: "cascade" }),
+  submissionUuid: uuid("submissionUuid").references(() => submissionTable.uuid, {
+    onDelete: "cascade",
+  }),
   createdAt: timestamp("createdAt", { withTimezone: true, precision: 3 })
     .notNull()
     .defaultNow(),
@@ -134,7 +137,7 @@ export const transactionTable = pgTable("Transaction", {
   targetUuid: uuid("targetUuid")
     .notNull()
     .references(() => userTable.uuid, { onDelete: "cascade" }),
-  type: uuid("type").notNull(),
+  type: text("type").notNull(),
   expiration: timestamp("expiration", { withTimezone: true, precision: 3 }),
   createdAt: timestamp("createdAt", { withTimezone: true, precision: 3 })
     .notNull()
@@ -146,6 +149,7 @@ export const schema = {
   user: userTable,
   assignment: assignmentTable,
   course: courseTable,
+  schedule: scheduleTable,
   submission: submissionTable,
   courseEnrollment: courseEnrollmentTable,
   attachment: attachmentTable,

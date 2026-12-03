@@ -1,8 +1,11 @@
-import { Course } from "models/course";
+import { Course } from "@models/course";
 
 export interface ICourseRepo {
-  delete(uuid: string): Promise<void>;
   create(course: Course): Promise<Course>;
-  getByUser(user: string): Promise<Course[]>;
+  delete(uuid: string): Promise<void>;
+  update(uuid: string, body: Omit<Course, "uuid" | "schedule"> & { schedule: Course["schedule"] }): Promise<Course>;
+  get(uuid: string): Promise<Course>;
+  getAll(): Promise<Course[]>;
+  getByUser(userUuid: string): Promise<Course[]>;
   getByOwner(ownerUuid: string): Promise<Course[]>;
 }

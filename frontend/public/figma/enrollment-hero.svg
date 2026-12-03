@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="402" height="211" viewBox="0 0 402 211" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 8">
+<path id="Rectangle 2" d="M0 0H402V187C402 200.255 391.255 211 378 211H24C10.7452 211 0 200.255 0 187V0Z" fill="#6750A4"/>
+<mask id="mask0_0_20" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="402" height="211">
+<path id="Rectangle 3" d="M0 0H402V187C402 200.255 391.255 211 378 211H24C10.7452 211 0 200.255 0 187V0Z" fill="#8F3647"/>
+</mask>
+<g mask="url(#mask0_0_20)">
+<path id="icon" d="M336.257 169.862H277.799V150.376H336.257V91.9176H355.743V150.376H414.201V169.862H355.743V228.32H336.257V169.862Z" fill="#381E72"/>
+</g>
+</g>
+</svg>

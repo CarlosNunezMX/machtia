@@ -8,8 +8,8 @@ export class Assignment {
     public body: string,
     public createdAt: Date,
     public updatedAt: Date,
-    public dueAt: Date,
-    public attachments: Attachment[],
-    public lateSubmissionsAllowed: boolean,
+    public dueAt: Date | null,
+    public attachments: Attachment[] = [],
+    public lateSubmissionsAllowed: boolean = false,
   ) {}
 }

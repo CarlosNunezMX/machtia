@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@elysia/openapi": "^1.4.17",
+    "@elysiajs/cors": "^1.4.3",
     "@types/jsonwebtoken": "^9.0.10",
     "add": "^2.0.9",
     "backend": "^0.0.0",

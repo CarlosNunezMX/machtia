@@ -8,5 +8,6 @@ export class Attachment {
     public name: string,
     public mime: string,
     public createdAt?: Date,
+    public submissionUuid?: string | null,
   ) {}
 }
