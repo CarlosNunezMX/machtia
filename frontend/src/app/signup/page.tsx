@@ -29,7 +29,11 @@ export default function SignUpPage() {
         backHref="/login"
       />
 
-      <Box component="form" onSubmit={onSubmit} sx={{ px: "16px", pt: "38px", pb: 4 }}>
+      <Box
+        component="form"
+        onSubmit={onSubmit}
+        sx={{ px: "16px", pt: "38px", pb: 4, width: "100%", maxWidth: 600, mx: "auto" }}
+      >
         {notice && (
           <Alert
             severity="info"

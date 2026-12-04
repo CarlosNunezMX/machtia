@@ -79,7 +79,11 @@ export default function NewAssignmentPage() {
         backHref={`/courses/${uuid}`}
       />
 
-      <Box component="form" onSubmit={onSubmit} sx={{ px: "16px", pt: "29px" }}>
+      <Box
+        component="form"
+        onSubmit={onSubmit}
+        sx={{ px: "16px", pt: "29px", width: "100%", maxWidth: 780, mx: "auto" }}
+      >
         {err && (
           <Alert severity="error" sx={{ mb: 2 }}>
             {err}

@@ -122,7 +122,16 @@ export default function EnrollPage() {
         backHref="/courses"
       />
 
-      <Box sx={{ px: "30px", pt: "72px", pb: 4 }}>
+      <Box
+        sx={{
+          px: { xs: "24px", sm: "30px" },
+          pt: { xs: "48px", sm: "72px" },
+          pb: 4,
+          width: "100%",
+          maxWidth: 640,
+          mx: "auto",
+        }}
+      >
         {err && (
           <Alert severity="error" sx={{ mb: 2 }}>
             {err}

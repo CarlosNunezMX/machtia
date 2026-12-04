@@ -41,7 +41,16 @@ export default function ProfilePage() {
         backHref="/courses"
       />
 
-      <Box sx={{ px: "15px", pt: "32px", pb: 4 }}>
+      <Box
+        sx={{
+          px: { xs: "16px", sm: "24px" },
+          pt: "32px",
+          pb: 4,
+          width: "100%",
+          maxWidth: 760,
+          mx: "auto",
+        }}
+      >
         {/* Account card */}
         <Box
           sx={{

@@ -74,6 +74,13 @@ export function formatFileKind(name: string, mime?: string): string {
   return "Attachment";
 }
 
+export const frameMaxWidth = {
+  xs: "100%",
+  sm: 720,
+  md: 960,
+  lg: 1120,
+} as const;
+
 export function MobileFrame({
   children,
   bottomPadding = 32,
@@ -95,7 +102,7 @@ export function MobileFrame({
         sx={{
           position: "relative",
           width: "100%",
-          maxWidth: 402,
+          maxWidth: frameMaxWidth,
           minHeight: "100dvh",
           bgcolor: tokens.surface,
           pb: `${bottomPadding}px`,
@@ -189,9 +196,9 @@ export function GreetingHeader({
         alignItems: "center",
         justifyContent: "space-between",
         gap: 1.5,
-        px: "24px",
-        pt: "52px",
-        pb: "24px",
+        px: { xs: "24px", sm: "32px", md: "40px" },
+        pt: { xs: "40px", sm: "52px" },
+        pb: { xs: "24px", sm: "28px" },
       }}
     >
       <Box
@@ -214,7 +221,7 @@ export function GreetingHeader({
           <Typography
             className="greeting-name"
             sx={{
-              fontSize: 32,
+              fontSize: { xs: 26, sm: 32, md: 36 },
               fontWeight: 900,
               lineHeight: 1.05,
               letterSpacing: "-0.02em",
@@ -301,7 +308,8 @@ export function HeroBanner({
       sx={{
         position: "relative",
         width: "100%",
-        height: 211,
+        minHeight: { xs: 180, sm: 211 },
+        height: { xs: "auto", sm: 211, md: 230 },
         borderBottomLeftRadius: "16px",
         borderBottomRightRadius: "16px",
         overflow: "hidden",
@@ -309,8 +317,9 @@ export function HeroBanner({
         display: "flex",
         flexDirection: "column",
         justifyContent: "flex-end",
-        px: "15px",
-        pb: "22px",
+        px: { xs: "15px", sm: "24px", md: "32px" },
+        pt: { xs: "56px", sm: 0 },
+        pb: { xs: "22px", sm: "22px", md: "28px" },
       }}
     >
       {cfg.src && (
@@ -413,11 +422,11 @@ export function HeroBanner({
         </Box>
       )}
 
-      <Box sx={{ position: "relative", zIndex: 1, maxWidth: "72%" }}>
+      <Box sx={{ position: "relative", zIndex: 1, maxWidth: { xs: "100%", sm: "72%" } }}>
         <Typography
           component="h1"
           sx={{
-            fontSize: 32,
+            fontSize: { xs: 28, sm: 32, md: 38 },
             fontWeight: 900,
             lineHeight: 1.15,
             letterSpacing: "-0.02em",
@@ -795,8 +804,8 @@ export function BottomNavBar({ items }: { items: BottomNavItem[] }) {
         left: "50%",
         transform: "translateX(-50%)",
         width: "100%",
-        maxWidth: 402,
-        height: 96,
+        maxWidth: { xs: "100%", sm: 720, md: 640 },
+        height: { xs: 88, sm: 96 },
         bgcolor: tokens.surfaceContainer,
         borderTopLeftRadius: "14px",
         borderTopRightRadius: "14px",
@@ -804,7 +813,8 @@ export function BottomNavBar({ items }: { items: BottomNavItem[] }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        px: "24px",
+        px: { xs: "12px", sm: "24px", md: "32px" },
+        pb: "env(safe-area-inset-bottom)",
         zIndex: 20,
       }}
     >
@@ -815,13 +825,14 @@ export function BottomNavBar({ items }: { items: BottomNavItem[] }) {
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: "8px",
+              gap: { xs: "6px", sm: "8px" },
               height: 40,
-              px: "16px",
+              minWidth: 0,
+              px: { xs: "10px", sm: "16px" },
               borderRadius: "100px",
               bgcolor: item.active ? "#332d41" : "transparent",
               color: item.active ? tokens.onSecondaryContainer : tokens.onSurfaceVariant,
-              fontSize: 14,
+              fontSize: { xs: 13, sm: 14 },
               fontWeight: 500,
               letterSpacing: "0.01em",
               transition: "background-color 150ms ease, color 150ms ease",
@@ -832,7 +843,12 @@ export function BottomNavBar({ items }: { items: BottomNavItem[] }) {
             }}
           >
             {item.icon}
-            <span>{item.label}</span>
+            <Box
+              component="span"
+              sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}
+            >
+              {item.label}
+            </Box>
           </Box>
         );
 
@@ -842,7 +858,7 @@ export function BottomNavBar({ items }: { items: BottomNavItem[] }) {
               key={item.key}
               component={Link}
               href={item.href}
-              sx={{ textDecoration: "none" }}
+              sx={{ textDecoration: "none", minWidth: 0, maxWidth: "50%" }}
             >
               {content}
             </Box>
@@ -860,6 +876,8 @@ export function BottomNavBar({ items }: { items: BottomNavItem[] }) {
               p: 0,
               bgcolor: "transparent",
               cursor: "pointer",
+              minWidth: 0,
+              maxWidth: "50%",
             }}
           >
             {content}
@@ -883,8 +901,13 @@ export function ExtendedFab({
 }) {
   const sx = {
     position: "fixed" as const,
-    bottom: 112,
-    right: "max(16px, calc(50% - 201px + 16px))",
+    bottom: { xs: 104, sm: 112 },
+    right: {
+      xs: 16,
+      sm: "max(16px, calc((100vw - 720px) / 2 + 16px))",
+      md: "max(16px, calc((100vw - 960px) / 2 + 16px))",
+      lg: "max(16px, calc((100vw - 1120px) / 2 + 16px))",
+    },
     height: 56,
     px: "18px",
     borderRadius: "16px",

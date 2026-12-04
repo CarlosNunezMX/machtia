@@ -80,13 +80,23 @@ export default function UsersPage() {
         backHref="/courses"
       />
 
-      <Box sx={{ px: "15px", pt: "24px" }}>
+      <Box sx={{ px: { xs: "16px", sm: "24px", md: "32px", lg: "40px" }, pt: "24px" }}>
         {user?.type !== "Admin" ? (
           <Alert severity="warning">Admin access required.</Alert>
         ) : (
           <>
             {users.error && <Alert severity="error" sx={{ mb: 2 }}>{errorMessage(users.error)}</Alert>}
-            <Stack spacing="10px">
+            <Box
+              sx={{
+                display: "grid",
+                gap: "10px",
+                gridTemplateColumns: {
+                  xs: "1fr",
+                  sm: "repeat(2, minmax(0, 1fr))",
+                  lg: "repeat(3, minmax(0, 1fr))",
+                },
+              }}
+            >
               {(users.data ?? []).map((u) => (
                 <Box
                   key={u.uuid}
@@ -138,11 +148,18 @@ export default function UsersPage() {
                 </Box>
               ))}
               {!users.isLoading && (users.data ?? []).length === 0 && (
-                <Typography sx={{ color: tokens.onSurfaceVariant, textAlign: "center", py: 4 }}>
+                <Typography
+                  sx={{
+                    gridColumn: "1 / -1",
+                    color: tokens.onSurfaceVariant,
+                    textAlign: "center",
+                    py: 4,
+                  }}
+                >
                   No users found.
                 </Typography>
               )}
-            </Stack>
+            </Box>
 
             <ExtendedFab
               label="Create user"

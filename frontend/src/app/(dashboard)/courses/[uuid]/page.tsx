@@ -295,7 +295,7 @@ export default function CourseDetailPage() {
         }
       />
 
-      <Box sx={{ px: "15px", pt: "24px" }}>
+      <Box sx={{ px: { xs: "16px", sm: "24px", md: "32px", lg: "40px" }, pt: "24px" }}>
         {course.error && <Alert severity="error" sx={{ mb: 2 }}>{errorMessage(course.error)}</Alert>}
         {err && <Alert severity="error" sx={{ mb: 2 }}>{err}</Alert>}
 
@@ -313,26 +313,52 @@ export default function CourseDetailPage() {
                 <Typography sx={{ fontSize: 24, fontWeight: 700, color: "#ffffff", mb: "12px" }}>
                   This week
                 </Typography>
-                <Stack spacing="10px">
+                <Box
+                  sx={{
+                    display: "grid",
+                    gap: "10px",
+                    gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))" },
+                  }}
+                >
                   {thisWeek.map(renderAssignmentCard)}
                   {thisWeek.length === 0 && (
-                    <Typography sx={{ fontSize: 13, color: tokens.onSurfaceVariant, py: 1 }}>
+                    <Typography
+                      sx={{
+                        gridColumn: "1 / -1",
+                        fontSize: 13,
+                        color: tokens.onSurfaceVariant,
+                        py: 1,
+                      }}
+                    >
                       No assignments due this week.
                     </Typography>
                   )}
-                </Stack>
+                </Box>
 
                 <Typography sx={{ fontSize: 24, fontWeight: 700, color: "#ffffff", mt: "28px", mb: "12px" }}>
                   Coming Soon
                 </Typography>
-                <Stack spacing="10px">
+                <Box
+                  sx={{
+                    display: "grid",
+                    gap: "10px",
+                    gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))" },
+                  }}
+                >
                   {comingSoon.map(renderAssignmentCard)}
                   {comingSoon.length === 0 && (
-                    <Typography sx={{ fontSize: 13, color: tokens.onSurfaceVariant, py: 1 }}>
+                    <Typography
+                      sx={{
+                        gridColumn: "1 / -1",
+                        fontSize: 13,
+                        color: tokens.onSurfaceVariant,
+                        py: 1,
+                      }}
+                    >
                       No upcoming assignments.
                     </Typography>
                   )}
-                </Stack>
+                </Box>
               </>
             )}
           </>

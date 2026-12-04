@@ -158,7 +158,15 @@ export default function EditCoursePage() {
         backHref={`/courses/${uuid}`}
       />
 
-      <Box sx={{ px: "16px", pt: "24px" }}>
+      <Box
+        sx={{
+          px: { xs: "16px", sm: "24px" },
+          pt: "24px",
+          width: "100%",
+          maxWidth: 860,
+          mx: "auto",
+        }}
+      >
         {course.isLoading ? (
           <Box sx={{ display: "grid", placeItems: "center", py: 6 }}>
             <CircularProgress sx={{ color: tokens.inversePrimary }} />

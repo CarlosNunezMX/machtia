@@ -91,7 +91,15 @@ export default function SubmissionGradePage() {
         backHref={sub ? `/assignments/${sub.assignmentUuid}` : "/submissions"}
       />
 
-      <Box sx={{ px: "15px", pt: "19px" }}>
+      <Box
+        sx={{
+          px: { xs: "16px", sm: "24px" },
+          pt: "19px",
+          width: "100%",
+          maxWidth: 780,
+          mx: "auto",
+        }}
+      >
         {submission.error && (
           <Alert severity="error" sx={{ mb: 2 }}>
             {errorMessage(submission.error)}

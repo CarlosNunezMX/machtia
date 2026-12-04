@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Alert, Box, CircularProgress, Stack, Typography } from "@mui/material";
+import { Alert, Box, CircularProgress, Typography } from "@mui/material";
 import BookmarkIcon from "@mui/icons-material/Bookmark";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import AddIcon from "@mui/icons-material/Add";
@@ -33,7 +33,7 @@ export default function CoursesPage() {
     <MobileFrame bottomPadding={180}>
       <GreetingHeader name={user.name} userType={user.type} />
 
-      <Box sx={{ px: "24px" }}>
+      <Box sx={{ px: { xs: "24px", sm: "32px", md: "40px" } }}>
         {courses.error && (
           <Alert severity="error" sx={{ mb: 2 }}>
             {errorMessage(courses.error)}
@@ -45,7 +45,17 @@ export default function CoursesPage() {
             <CircularProgress sx={{ color: tokens.inversePrimary }} />
           </Box>
         ) : (
-          <Stack spacing="15px">
+          <Box
+            sx={{
+              display: "grid",
+              gap: "15px",
+              gridTemplateColumns: {
+                xs: "1fr",
+                sm: "repeat(2, minmax(0, 1fr))",
+                lg: "repeat(3, minmax(0, 1fr))",
+              },
+            }}
+          >
             {(courses.data ?? []).map((course, idx) => (
               <CourseBannerCard
                 key={course.uuid}
@@ -63,6 +73,7 @@ export default function CoursesPage() {
             {(courses.data ?? []).length === 0 && (
               <Box
                 sx={{
+                  gridColumn: "1 / -1",
                   bgcolor: tokens.surfaceContainer,
                   borderRadius: "16px",
                   p: 3,
@@ -79,7 +90,7 @@ export default function CoursesPage() {
                 </Typography>
               </Box>
             )}
-          </Stack>
+          </Box>
         )}
       </Box>
 

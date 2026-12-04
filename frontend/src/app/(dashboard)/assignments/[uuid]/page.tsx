@@ -138,7 +138,15 @@ export default function AssignmentDetailPage() {
         }
       />
 
-      <Box sx={{ px: "15px", pt: "16px" }}>
+      <Box
+        sx={{
+          px: { xs: "16px", sm: "24px" },
+          pt: "16px",
+          width: "100%",
+          maxWidth: 900,
+          mx: "auto",
+        }}
+      >
         {assignment.error && (
           <Alert severity="error" sx={{ mb: 2 }}>
             {errorMessage(assignment.error)}

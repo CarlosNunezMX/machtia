@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { Alert, Box, CircularProgress, Stack, Typography } from "@mui/material";
+import { Alert, Box, CircularProgress, Typography } from "@mui/material";
 import BookmarkIcon from "@mui/icons-material/Bookmark";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import { api, errorMessage, type Assignment, type Submission } from "@/lib/api/client";
@@ -51,7 +51,7 @@ export default function AssignmentsScreenPage() {
     <MobileFrame bottomPadding={120}>
       <GreetingHeader name={user.name} userType={user.type} />
 
-      <Box sx={{ px: "15px" }}>
+      <Box sx={{ px: { xs: "16px", sm: "24px", md: "32px", lg: "40px" } }}>
         <Typography sx={{ fontSize: 24, fontWeight: 700, color: "#ffffff", mb: "14px" }}>
           This week
         </Typography>
@@ -67,7 +67,13 @@ export default function AssignmentsScreenPage() {
             <CircularProgress sx={{ color: tokens.inversePrimary }} />
           </Box>
         ) : (
-          <Stack spacing="10px">
+          <Box
+            sx={{
+              display: "grid",
+              gap: "10px",
+              gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))" },
+            }}
+          >
             {(assignments.data ?? []).map((a) => {
               const badge = getBadge(a);
               return (
@@ -125,6 +131,7 @@ export default function AssignmentsScreenPage() {
             {(assignments.data ?? []).length === 0 && (
               <Box
                 sx={{
+                  gridColumn: "1 / -1",
                   bgcolor: tokens.surfaceContainer,
                   borderRadius: "5px",
                   p: 3,
@@ -139,7 +146,7 @@ export default function AssignmentsScreenPage() {
                 </Typography>
               </Box>
             )}
-          </Stack>
+          </Box>
         )}
       </Box>
 

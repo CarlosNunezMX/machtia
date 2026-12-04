@@ -45,7 +45,14 @@ export default function LoginPage() {
         component="form"
         onSubmit={onSubmit}
         aria-busy={loading}
-        sx={{ px: "16px", pt: "29px", pb: 4 }}
+        sx={{
+          px: "16px",
+          pt: "29px",
+          pb: 4,
+          width: "100%",
+          maxWidth: 600,
+          mx: "auto",
+        }}
       >
         {error && (
           <Alert

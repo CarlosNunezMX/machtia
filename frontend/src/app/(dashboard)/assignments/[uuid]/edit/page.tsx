@@ -90,7 +90,15 @@ export default function EditAssignmentPage() {
         backHref={`/assignments/${uuid}`}
       />
 
-      <Box sx={{ px: "16px", pt: "29px" }}>
+      <Box
+        sx={{
+          px: "16px",
+          pt: "29px",
+          width: "100%",
+          maxWidth: 780,
+          mx: "auto",
+        }}
+      >
         {assignment.isLoading ? (
           <Box sx={{ display: "grid", placeItems: "center", py: 6 }}>
             <CircularProgress sx={{ color: tokens.inversePrimary }} />

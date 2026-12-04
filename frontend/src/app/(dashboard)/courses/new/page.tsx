@@ -75,7 +75,11 @@ export default function NewCoursePage() {
         backHref="/courses"
       />
 
-      <Box component="form" onSubmit={onSubmit} sx={{ px: "16px", pt: "29px", pb: 4 }}>
+      <Box
+        component="form"
+        onSubmit={onSubmit}
+        sx={{ px: "16px", pt: "29px", pb: 4, width: "100%", maxWidth: 760, mx: "auto" }}
+      >
         {err && (
           <Alert severity="error" sx={{ mb: 2 }}>
             {err}
