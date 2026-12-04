@@ -11,6 +11,7 @@
     "db:seed": "bun run src/providers/database/seed.ts"
   },
   "dependencies": {
+    "@elysia/cors": "^1.4.3",
     "@elysia/openapi": "^1.4.17",
     "@elysiajs/cors": "^1.4.3",
     "@types/jsonwebtoken": "^9.0.10",
