@@ -1,7 +1,6 @@
 services:
   bucket:
     image: ghcr.io/librefs/librefs:latest
-    network_mode: http://localhost:9000 
     ports:
       - 9000:9000
       - 9001:9001
@@ -15,4 +14,3 @@ services:
     ports:
       - 5432:5432
     env_file: "database.env"
-    network_mode: http://localhost:5432
