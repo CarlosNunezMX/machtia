@@ -14,9 +14,20 @@ const errorResponses = {
   500: SharedModels.httpError,
 };
 
+const isRootUser = (email: string) => {
+  const root = process.env["MACHTIA_ROOT"]?.trim().toLowerCase();
+  return !!root && root === email.trim().toLowerCase();
+};
+
+const toPublicUser = <T extends { email: string }>(user: T) => ({
+  ...user,
+  password: undefined,
+  isRoot: isRootUser(user.email),
+});
+
 export const UserRouter = new Elysia({ prefix: "/users", detail: { tags: ["Users"] } })
   .use(AuthMiddlewares(UserRepo))
-  .get("/me", ({ user }) => ({ ...user, password: undefined }), {
+  .get("/me", ({ user }) => toPublicUser(user), {
     hasSession: true,
     headers: AuthModels.authHeaders,
     response: { 200: UserModels.user, ...errorResponses },
@@ -31,7 +42,7 @@ export const UserRouter = new Elysia({ prefix: "/users", detail: { tags: ["Users
   })
   .get("/", async ({ user }) => {
     if (user.type !== "Admin") throw new ForbiddenError();
-    return (await UserRepo.get({})).map((u) => ({ ...u, password: undefined }));
+    return (await UserRepo.get({})).map(toPublicUser);
   }, {
     hasSession: true,
     headers: AuthModels.authHeaders,
@@ -62,7 +73,7 @@ export const UserRouter = new Elysia({ prefix: "/users", detail: { tags: ["Users
   .get("/:uuid", async ({ user, params }) => {
     if (user.type !== "Admin" && user.uuid !== params.uuid) throw new ForbiddenError();
     const u = await UserRepo.getByUuid(params.uuid);
-    return { ...u, password: undefined };
+    return toPublicUser(u);
   }, {
     hasSession: true,
     headers: AuthModels.authHeaders,
@@ -75,5 +86,25 @@ export const UserRouter = new Elysia({ prefix: "/users", detail: { tags: ["Users
       tags: ["Users"],
       security: [{ bearerAuth: [] }],
       "x-target-user": "Admin or self",
+    },
+  })
+  .delete("/:uuid", async ({ user, params }) => {
+    if (user.type !== "Admin") throw new ForbiddenError("Only admins can remove users");
+    const target = await UserRepo.getByUuid(params.uuid);
+    if (isRootUser(target.email)) throw new ForbiddenError("The original admin account cannot be removed");
+    await UserRepo.delete(target.uuid);
+    return { ok: true };
+  }, {
+    hasSession: true,
+    headers: AuthModels.authHeaders,
+    params: t.Object({ uuid: t.String({ description: "User UUID", format: "uuid" }) }),
+    response: { 200: SharedModels.ok, ...errorResponses },
+    detail: {
+      summary: "Remove user",
+      operationId: "usersDelete",
+      description: "Permanently removes a user account. The original admin account cannot be removed.",
+      tags: ["Users"],
+      security: [{ bearerAuth: [] }],
+      "x-target-user": "Admin",
     },
   });

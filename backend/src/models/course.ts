@@ -9,5 +9,6 @@ export class Course {
     public schedule: CourseSchedule[],
     public startDate: Date,
     public endDate: Date,
+    public openEnrollment: boolean = false,
   ) {}
 }

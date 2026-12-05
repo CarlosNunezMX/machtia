@@ -1,0 +1,1 @@
+ALTER TABLE "Course" ADD COLUMN "openEnrollment" boolean DEFAULT false NOT NULL;

@@ -12,6 +12,7 @@ const toCourse = (b: any) => ({
   ownerUuid: b.ownerUuid,
   name: b.name,
   description: b.description,
+  openEnrollment: b.openEnrollment === undefined ? undefined : Boolean(b.openEnrollment),
   startDate: new Date(b.startDate),
   endDate: new Date(b.endDate),
   schedule: (b.schedule ?? []).map((s: any) => new CourseSchedule(s.courseUuid ?? "", s.uuid ?? crypto.randomUUID(), s.start, s.end, s.weekdays, s.classroom)),
@@ -53,10 +54,24 @@ export const CourseRouter = new Elysia({ prefix: "/courses", detail: { tags: ["C
       "x-target-user": "Admin, Teacher, Student",
     },
   })
+  .get("/search", ({ user, query }) => courseService.search(user, query.q ?? ""), {
+    hasSession: true,
+    headers: AuthModels.authHeaders,
+    query: t.Object({ q: t.Optional(t.String({ description: "Course name, description, or Course ID" })) }),
+    response: { 200: CourseModels.courses, ...errorResponses },
+    detail: {
+      summary: "Search courses",
+      operationId: "coursesSearch",
+      description: "Searches courses for discovery and enrollment. Name and description searches only return open-enrollment courses; searching by Course ID returns any matching course.",
+      tags: ["Courses"],
+      security: [{ bearerAuth: [] }],
+      "x-target-user": "Any authenticated user",
+    },
+  })
   .get("/:uuid", ({ user, params }) => courseService.get(user, params.uuid), {
     hasSession: true,
     headers: AuthModels.authHeaders,
-    params: t.Object({ uuid: t.String({ description: "Course UUID", format: "uuid" }) }),
+    params: t.Object({ uuid: t.String({ description: "Course UUID or Course ID prefix" }) }),
     response: { 200: CourseModels.course, ...errorResponses },
     detail: {
       summary: "Get course",
@@ -70,7 +85,7 @@ export const CourseRouter = new Elysia({ prefix: "/courses", detail: { tags: ["C
   .put("/:uuid", ({ user, params, body }) => courseService.update(user, params.uuid, toCourse(body)), {
     hasSession: true,
     headers: AuthModels.authHeaders,
-    params: t.Object({ uuid: t.String({ description: "Course UUID", format: "uuid" }) }),
+    params: t.Object({ uuid: t.String({ description: "Course UUID or Course ID prefix" }) }),
     body: CourseModels.update,
     response: { 200: CourseModels.course, ...errorResponses },
     detail: {
@@ -85,7 +100,7 @@ export const CourseRouter = new Elysia({ prefix: "/courses", detail: { tags: ["C
   .delete("/:uuid", async ({ user, params }) => { await courseService.delete(user, params.uuid); return { ok: true }; }, {
     hasSession: true,
     headers: AuthModels.authHeaders,
-    params: t.Object({ uuid: t.String({ description: "Course UUID", format: "uuid" }) }),
+    params: t.Object({ uuid: t.String({ description: "Course UUID or Course ID prefix" }) }),
     response: { 200: SharedModels.ok, ...errorResponses },
     detail: {
       summary: "Delete course",
@@ -99,7 +114,7 @@ export const CourseRouter = new Elysia({ prefix: "/courses", detail: { tags: ["C
   .get("/:uuid/schedule", ({ user, params }) => courseService.getSchedule(user, params.uuid), {
     hasSession: true,
     headers: AuthModels.authHeaders,
-    params: t.Object({ uuid: t.String({ description: "Course UUID", format: "uuid" }) }),
+    params: t.Object({ uuid: t.String({ description: "Course UUID or Course ID prefix" }) }),
     response: { 200: CourseModels.schedules, ...errorResponses },
     detail: {
       summary: "Get course schedule",
@@ -113,7 +128,7 @@ export const CourseRouter = new Elysia({ prefix: "/courses", detail: { tags: ["C
   .post("/:uuid/enrollments", ({ user, params, body }) => courseService.enrollStudent(user, params.uuid, body.userUuid), {
     hasSession: true,
     headers: AuthModels.authHeaders,
-    params: t.Object({ uuid: t.String({ description: "Course UUID", format: "uuid" }) }),
+    params: t.Object({ uuid: t.String({ description: "Course UUID or Course ID prefix" }) }),
     body: CourseModels.enroll,
     response: { 200: CourseModels.enrollment, ...errorResponses },
     detail: {
@@ -128,7 +143,7 @@ export const CourseRouter = new Elysia({ prefix: "/courses", detail: { tags: ["C
   .get("/:uuid/enrollments", ({ user, params }) => courseService.listEnrollments(user, params.uuid), {
     hasSession: true,
     headers: AuthModels.authHeaders,
-    params: t.Object({ uuid: t.String({ description: "Course UUID", format: "uuid" }) }),
+    params: t.Object({ uuid: t.String({ description: "Course UUID or Course ID prefix" }) }),
     response: { 200: CourseModels.enrollments, ...errorResponses },
     detail: {
       summary: "List course enrollments",

@@ -79,6 +79,7 @@ export type ApiUser = {
   type: "Admin" | "Teacher" | "Student";
   name: string;
   organizationId?: string;
+  isRoot?: boolean;
 };
 
 export type CourseSchedule = {
@@ -95,6 +96,7 @@ export type Course = {
   ownerUuid: string;
   name: string;
   description: string;
+  openEnrollment: boolean;
   startDate: string;
   endDate: string;
   schedule: CourseSchedule[];
@@ -195,15 +197,18 @@ export const api = {
     list: () => request<ApiUser[]>("/users"),
     create: (body: { email: string; name: string; password: string; type?: "Admin" | "Teacher" | "Student"; organizationId?: string }) =>
       request<ApiUser>("/users", { method: "POST", body: JSON.stringify(body) }),
+    delete: (uuid: string) => request<{ ok: boolean }>(`/users/${uuid}`, { method: "DELETE" }),
   },
   courses: {
     list: () => request<Course[]>("/courses"),
+    search: (query: string) => request<Course[]>(`/courses/search?q=${encodeURIComponent(query)}`),
     get: (uuid: string) => request<Course>(`/courses/${uuid}`),
     schedule: (uuid: string) => request<CourseSchedule[]>(`/courses/${uuid}/schedule`),
     create: (body: {
       ownerUuid?: string;
       name: string;
       description: string;
+      openEnrollment?: boolean;
       startDate: string;
       endDate: string;
       schedule: Array<{ start: string; end: string; weekdays: string; classroom: string }>;
@@ -214,6 +219,7 @@ export const api = {
         ownerUuid?: string;
         name: string;
         description: string;
+        openEnrollment?: boolean;
         startDate: string;
         endDate: string;
         schedule: Array<{ uuid?: string; courseUuid?: string; start: string; end: string; weekdays: string; classroom: string }>;

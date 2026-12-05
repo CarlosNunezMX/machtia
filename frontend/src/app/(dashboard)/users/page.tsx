@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
   Box,
+  Button,
   Dialog,
   DialogActions,
   DialogContent,
@@ -32,6 +33,8 @@ export default function UsersPage() {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [listErr, setListErr] = useState<string | null>(null);
+  const [confirmDeleteUuid, setConfirmDeleteUuid] = useState<string | null>(null);
   const [form, setForm] = useState({
     email: "",
     name: "",
@@ -71,6 +74,19 @@ export default function UsersPage() {
     onError: (e) => setErr(errorMessage(e)),
   });
 
+  const remove = useMutation({
+    mutationFn: (uuid: string) => api.users.delete(uuid),
+    onSuccess: () => {
+      setConfirmDeleteUuid(null);
+      setListErr(null);
+      qc.invalidateQueries({ queryKey: ["users"] });
+    },
+    onError: (e) => {
+      setConfirmDeleteUuid(null);
+      setListErr(errorMessage(e));
+    },
+  });
+
   return (
     <MobileFrame bottomPadding={110}>
       <HeroBanner
@@ -86,6 +102,7 @@ export default function UsersPage() {
         ) : (
           <>
             {users.error && <Alert severity="error" sx={{ mb: 2 }}>{errorMessage(users.error)}</Alert>}
+            {listErr && <Alert severity="error" sx={{ mb: 2 }}>{listErr}</Alert>}
             <Box
               sx={{
                 display: "grid",
@@ -97,56 +114,116 @@ export default function UsersPage() {
                 },
               }}
             >
-              {(users.data ?? []).map((u) => (
-                <Box
-                  key={u.uuid}
-                  sx={{
-                    bgcolor: tokens.surfaceContainer,
-                    borderRadius: "5px",
-                    minHeight: 75,
-                    px: "14px",
-                    py: "12px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 1.5,
-                  }}
-                >
-                  <Box sx={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
-                    <UserAvatarBadge name={u.name} size={45} fontSize={18} />
-                    <Box sx={{ minWidth: 0 }}>
-                      <Typography
-                        sx={{
-                          fontSize: 18,
-                          fontWeight: 700,
-                          color: "#ffffff",
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                        }}
+              {(users.data ?? []).map((u) => {
+                if (confirmDeleteUuid === u.uuid) {
+                  return (
+                    <Box
+                      key={u.uuid}
+                      sx={{
+                        bgcolor: tokens.surfaceContainer,
+                        borderRadius: "5px",
+                        minHeight: 75,
+                        px: "20px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <Button
+                        onClick={() => remove.mutate(u.uuid)}
+                        disabled={remove.isPending}
+                        sx={{ color: "#ffffff", fontSize: 15, fontWeight: 700, textTransform: "none", p: 0 }}
                       >
-                        {u.name}
-                      </Typography>
-                      <Typography
-                        sx={{
-                          fontSize: 10,
-                          color: tokens.mutedText,
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                        }}
+                        Delete
+                      </Button>
+                      <Button
+                        onClick={() => setConfirmDeleteUuid(null)}
+                        sx={{ color: "#ffffff", fontSize: 15, fontWeight: 700, textTransform: "none", p: 0 }}
                       >
-                        {u.email}
-                        {u.organizationId ? ` · ${u.organizationId}` : ""}
-                      </Typography>
+                        Keep It
+                      </Button>
                     </Box>
+                  );
+                }
+
+                return (
+                  <Box
+                    key={u.uuid}
+                    sx={{
+                      bgcolor: tokens.surfaceContainer,
+                      borderRadius: "5px",
+                      minHeight: 75,
+                      px: "14px",
+                      py: "12px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 1.5,
+                    }}
+                  >
+                    <Box sx={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+                      <UserAvatarBadge name={u.name} size={45} fontSize={18} />
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography
+                          sx={{
+                            fontSize: 18,
+                            fontWeight: 700,
+                            color: "#ffffff",
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                        >
+                          {u.name}
+                        </Typography>
+                        <Typography
+                          sx={{
+                            fontSize: 10,
+                            color: tokens.mutedText,
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                        >
+                          {u.email}
+                          {u.organizationId ? ` · ${u.organizationId}` : ""}
+                          {u.isRoot ? " · Original admin" : ""}
+                        </Typography>
+                      </Box>
+                    </Box>
+                    <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
+                      <StatusPill
+                        label={u.type}
+                        tone={u.type === "Admin" ? "error" : u.type === "Teacher" ? "primary" : "muted"}
+                      />
+                      {!u.isRoot && (
+                        <Box
+                          component="button"
+                          type="button"
+                          aria-label={`Remove ${u.name}`}
+                          onClick={() => {
+                            setListErr(null);
+                            setConfirmDeleteUuid(u.uuid);
+                          }}
+                          sx={{
+                            border: 0,
+                            bgcolor: "transparent",
+                            p: "6px",
+                            cursor: "pointer",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            borderRadius: 1,
+                            "&:hover": { bgcolor: "rgba(255,255,255,0.08)" },
+                          }}
+                        >
+                          <Box component="img" src="/figma/icon-trash.svg" alt="" sx={{ width: 16, height: 18 }} />
+                        </Box>
+                      )}
+                    </Stack>
                   </Box>
-                  <StatusPill
-                    label={u.type}
-                    tone={u.type === "Admin" ? "error" : u.type === "Teacher" ? "primary" : "muted"}
-                  />
-                </Box>
-              ))}
+                );
+              })}
               {!users.isLoading && (users.data ?? []).length === 0 && (
                 <Typography
                   sx={{

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import NotFoundError from "@errors/NotFound";
 import { Assignment } from "@models/assignment";
 import { assignmentTable, attachmentTable } from "@providers/database/schema";
@@ -15,7 +15,8 @@ export class DrizzleAssignmentRepo extends DrizzleRepo implements IAssignmentRep
   private async withAttachments(rows: Row[]): Promise<Assignment[]> {
     if (!rows.length) return [];
     const ids = rows.map(r => r.uuid);
-    const atts = await this.client.select().from(attachmentTable);
+    // Assignment attachments are teacher uploads; submissions are stored on the attachment too.
+    const atts = await this.client.select().from(attachmentTable).where(isNull(attachmentTable.submissionUuid));
     const byA = new Map<string, Attachment[]>();
     for (const a of atts) { if (!ids.includes(a.assignemntUuid)) continue; const arr = byA.get(a.assignemntUuid) ?? []; arr.push(toAttachment(a)); byA.set(a.assignemntUuid, arr); }
     return rows.map(r => toDomain(r, byA.get(r.uuid) ?? []));
@@ -37,14 +38,16 @@ export class DrizzleAssignmentRepo extends DrizzleRepo implements IAssignmentRep
     if (body.lateSubmissionsAllowed !== undefined) values.lateSubmissions = body.lateSubmissionsAllowed;
     const [row] = await this.client.update(assignmentTable).set(values).where(eq(assignmentTable.uuid, uuid)).returning();
     if (!row) throw new NotFoundError();
-    const atts = await this.client.select().from(attachmentTable).where(eq(attachmentTable.assignemntUuid, uuid));
+    const atts = await this.client.select().from(attachmentTable)
+      .where(and(eq(attachmentTable.assignemntUuid, uuid), isNull(attachmentTable.submissionUuid)));
     return toDomain(row, atts.map(toAttachment));
   }
   async delete(uuid: string): Promise<void> { await this.client.delete(assignmentTable).where(eq(assignmentTable.uuid, uuid)); }
   async get(uuid: string): Promise<Assignment> {
     const [row] = await this.client.select().from(assignmentTable).where(eq(assignmentTable.uuid, uuid)).limit(1);
     if (!row) throw new NotFoundError();
-    const atts = await this.client.select().from(attachmentTable).where(eq(attachmentTable.assignemntUuid, uuid));
+    const atts = await this.client.select().from(attachmentTable)
+      .where(and(eq(attachmentTable.assignemntUuid, uuid), isNull(attachmentTable.submissionUuid)));
     return toDomain(row, atts.map(toAttachment));
   }
   async getByCourse(courseUuid: string): Promise<Assignment[]> {

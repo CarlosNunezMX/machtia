@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Box, Stack, Typography } from "@mui/material";
 import { api, errorMessage, type Course, type CourseSchedule } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -31,29 +31,6 @@ export default function EnrollPage() {
   const [err, setErr] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
-  const courses = useQuery({
-    queryKey: ["courses"],
-    queryFn: () => api.courses.list(),
-  });
-
-  const lookupByUuid = useMutation({
-    mutationFn: async (courseUuid: string) => {
-      const schedule = await api.courses.schedule(courseUuid);
-      const existing = (courses.data ?? []).find((c) => c.uuid === courseUuid);
-      return { uuid: courseUuid, name: existing?.name, schedule };
-    },
-    onSuccess: (res) => {
-      setErr(null);
-      setStatusMsg(null);
-      setSearchResults(null);
-      setLookedUp(res);
-    },
-    onError: () => {
-      setLookedUp(null);
-      setErr("Course not found. Check the Course UUID and try again.");
-    },
-  });
-
   const enrollMutation = useMutation({
     mutationFn: (courseUuid: string) => {
       if (!user) throw new Error("Not authenticated");
@@ -75,49 +52,83 @@ export default function EnrollPage() {
     },
   });
 
+  const searchMutation = useMutation({
+    mutationFn: (term: string) => api.courses.search(term),
+    onSuccess: (results) => {
+      setErr(null);
+      setLookedUp(null);
+      setSearchResults(results.length > 0 ? results : null);
+      setStatusMsg(
+        results.length === 0
+          ? "No open courses match that name. Private courses can only be joined with their Course ID."
+          : null,
+      );
+    },
+    onError: (e) => {
+      setLookedUp(null);
+      setSearchResults(null);
+      setErr(errorMessage(e));
+    },
+  });
+
+  const resolveMutation = useMutation({
+    mutationFn: (term: string) => api.courses.search(term),
+    onSuccess: (results) => {
+      setErr(null);
+      setSearchResults(null);
+      if (results.length === 1) {
+        const course = results[0];
+        setLookedUp({ uuid: course.uuid, name: course.name, schedule: course.schedule });
+        setStatusMsg("Course found. Tap “Enroll to course” to confirm.");
+      } else if (results.length > 1) {
+        setLookedUp(null);
+        setSearchResults(results);
+        setStatusMsg("Multiple courses match. Select the one you want to enroll in.");
+      } else {
+        setLookedUp(null);
+        setErr(
+          "No course found. Check the Course ID, or search by name for courses open to everyone.",
+        );
+      }
+    },
+    onError: (e) => {
+      setLookedUp(null);
+      setSearchResults(null);
+      setErr(errorMessage(e));
+    },
+  });
+
   if (!user) return null;
 
   const handleSearch = () => {
     setErr(null);
     setStatusMsg(null);
-    const term = queryText.trim().toLowerCase();
-    const list = courses.data ?? [];
-    const filtered = term
-      ? list.filter(
-          (c) =>
-            c.name.toLowerCase().includes(term) ||
-            c.description.toLowerCase().includes(term) ||
-            c.uuid.toLowerCase().includes(term),
-        )
-      : list;
     setLookedUp(null);
-    setSearchResults(filtered);
-    if (filtered.length === 0) {
-      setStatusMsg("No matching courses found in your visible catalog. Enter a Course UUID to look up its schedule.");
-    }
+    setSearchResults(null);
+    searchMutation.mutate(queryText.trim());
   };
 
   const handleEnroll = () => {
+    if (enrollMutation.isPending || resolveMutation.isPending) return;
     setErr(null);
     setStatusMsg(null);
-    const id = lookedUp?.uuid || queryText.trim();
-    if (!id) {
-      setErr("Please enter a Course ID first.");
+    if (lookedUp) {
+      enrollMutation.mutate(lookedUp.uuid);
       return;
     }
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!lookedUp && uuidRegex.test(id)) {
-      lookupByUuid.mutate(id);
+    const term = queryText.trim();
+    if (!term) {
+      setErr("Please enter a Course ID or course name first.");
       return;
     }
-    enrollMutation.mutate(id);
+    resolveMutation.mutate(term);
   };
 
   return (
     <MobileFrame>
       <HeroBanner
         title="Course Enrollment"
-        subtitle="Please type the Course ID"
+        subtitle="Type the Course ID, or search open courses by name"
         variant="enroll"
         backHref="/courses"
       />
@@ -193,21 +204,30 @@ export default function EnrollPage() {
           <>
             <M3FilledField
               id="enroll-course-id"
-              placeholder="Type the Course ID"
+              placeholder="Course ID or course name"
               value={queryText}
-              onChange={setQueryText}
+              onChange={(value) => {
+                setQueryText(value);
+                setSearchResults(null);
+                setStatusMsg(null);
+                setErr(null);
+              }}
             />
+            <Typography sx={{ mt: 1, fontSize: 12, color: tokens.onSurfaceVariant, lineHeight: 1.4 }}>
+              Name search only shows courses open to everyone. Private courses can only be joined
+              with their Course ID.
+            </Typography>
 
             <Stack spacing="8px" sx={{ mt: "22px" }}>
               {searchResults === null && (
                 <M3Button
-                  loading={lookupByUuid.isPending || enrollMutation.isPending}
+                  loading={resolveMutation.isPending || enrollMutation.isPending}
                   onClick={handleEnroll}
                 >
                   Enroll to course
                 </M3Button>
               )}
-              <M3Button variantType="secondary" onClick={handleSearch}>
+              <M3Button variantType="secondary" loading={searchMutation.isPending} onClick={handleSearch}>
                 Search a course
               </M3Button>
             </Stack>
@@ -217,7 +237,11 @@ export default function EnrollPage() {
                 {searchResults.map((course) => (
                   <Box
                     key={course.uuid}
-                    onClick={() => router.push(`/courses/${course.uuid}`)}
+                    onClick={() => {
+                      setLookedUp({ uuid: course.uuid, name: course.name, schedule: course.schedule });
+                      setSearchResults(null);
+                      setStatusMsg(null);
+                    }}
                     sx={{
                       bgcolor: tokens.surfaceContainer,
                       borderRadius: "5px",

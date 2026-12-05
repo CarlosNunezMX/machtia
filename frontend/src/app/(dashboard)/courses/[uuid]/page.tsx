@@ -154,7 +154,7 @@ export default function CourseDetailPage() {
             disabled={deleteAssignment.isPending}
             sx={{ color: "#ffffff", fontSize: 15, fontWeight: 700, textTransform: "none", p: 0 }}
           >
-            Are you sure?
+            Delete
           </Button>
           <Button
             onClick={() => setConfirmDeleteId(null)}
@@ -469,7 +469,7 @@ export default function CourseDetailPage() {
                             }}
                             sx={{ color: "#ffffff", fontSize: 15, fontWeight: 700, textTransform: "none" }}
                           >
-                            Are you sure?
+                            Delete
                           </Button>
                           <Button
                             onClick={() => setConfirmDeleteAnnouncementId(null)}

@@ -73,6 +73,7 @@ export default function EditCoursePage() {
     if (!course.data) return;
     setName(course.data.name);
     setDescription(course.data.description);
+    setEveryoneCanJoin(Boolean(course.data.openEnrollment));
     setStartDate(course.data.startDate ? course.data.startDate.slice(0, 10) : "");
     setEndDate(course.data.endDate ? course.data.endDate.slice(0, 10) : "");
     const first = course.data.schedule?.[0];
@@ -90,6 +91,7 @@ export default function EditCoursePage() {
         ownerUuid: course.data?.ownerUuid,
         name: name.trim(),
         description: description.trim(),
+        openEnrollment: everyoneCanJoin,
         startDate,
         endDate,
         schedule:
@@ -449,7 +451,7 @@ export default function EditCoursePage() {
                       disabled={deleteCourse.isPending}
                       sx={{ color: "#ffb4ab", fontWeight: 700, textTransform: "none" }}
                     >
-                      Are you sure?
+                      Delete
                     </Button>
                     <Button
                       onClick={() => setConfirmDelete(false)}

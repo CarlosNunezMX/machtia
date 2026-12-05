@@ -60,6 +60,7 @@ export const courseTable = pgTable("Course", {
     .references(() => userTable.uuid, { onDelete: "cascade" }),
   name: text("name").notNull(),
   description: text("description").notNull(),
+  openEnrollment: boolean("openEnrollment").notNull().default(false),
   startDate: date("startDate", { mode: "date" }).notNull(),
   endDate: date("endDate", { mode: "date" }).notNull(),
   createdAt: timestamp("createdAt", { withTimezone: true, precision: 3 })

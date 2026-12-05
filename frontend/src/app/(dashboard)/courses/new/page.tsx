@@ -33,6 +33,7 @@ export default function NewCoursePage() {
       api.courses.create({
         name: name.trim(),
         description: description.trim() || `${section.trim()} | ${weekdays.trim()} ${startTime}-${endTime}`,
+        openEnrollment: everyoneCanJoin,
         startDate,
         endDate,
         schedule:

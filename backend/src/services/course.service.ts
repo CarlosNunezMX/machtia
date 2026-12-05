@@ -26,7 +26,7 @@ export class CourseService {
   async create(user: User, body: Omit<Course, "uuid">): Promise<Course> {
     if (user.type === "Student") throw new ForbiddenError();
     const course = new Course(crypto.randomUUID(), body.ownerUuid || user.uuid, body.name, body.description,
-      (body.schedule ?? []).map(s => new CourseSchedule(crypto.randomUUID(), s.uuid || crypto.randomUUID(), s.start, s.end, s.weekdays, s.classroom)), body.startDate, body.endDate);
+      (body.schedule ?? []).map(s => new CourseSchedule(crypto.randomUUID(), s.uuid || crypto.randomUUID(), s.start, s.end, s.weekdays, s.classroom)), body.startDate, body.endDate, body.openEnrollment);
     course.schedule = course.schedule.map(s => new CourseSchedule(course.uuid, s.uuid, s.start, s.end, s.weekdays, s.classroom));
     const created = await this.courseRepo.create(course);
     this.logger.log(`Course created: ${created.uuid}`);
@@ -36,14 +36,14 @@ export class CourseService {
   async delete(user: User, uuid: string): Promise<void> {
     const course = await this.courseRepo.get(uuid);
     if (!this.canManage(user, course)) throw new ForbiddenError();
-    await this.courseRepo.delete(uuid);
+    await this.courseRepo.delete(course.uuid);
   }
 
   async update(user: User, uuid: string, body: Omit<Course, "uuid">): Promise<Course> {
     const course = await this.courseRepo.get(uuid);
     if (!this.canManage(user, course)) throw new ForbiddenError();
-    const schedule = (body.schedule ?? []).map(s => new CourseSchedule(uuid, s.uuid || crypto.randomUUID(), s.start, s.end, s.weekdays, s.classroom));
-    return this.courseRepo.update(uuid, { ...body, schedule });
+    const schedule = (body.schedule ?? []).map(s => new CourseSchedule(course.uuid, s.uuid || crypto.randomUUID(), s.start, s.end, s.weekdays, s.classroom));
+    return this.courseRepo.update(course.uuid, { ...body, openEnrollment: body.openEnrollment ?? course.openEnrollment, schedule });
   }
 
   async get(user: User, uuid: string): Promise<Course> {
@@ -65,30 +65,35 @@ export class CourseService {
     return this.courseRepo.getByUser(user.uuid);
   }
 
+  async search(_user: User, query: string): Promise<Course[]> {
+    return this.courseRepo.search(query);
+  }
+
   async getSchedule(_user: User, courseUuid: string): Promise<CourseSchedule[]> {
-    await this.courseRepo.get(courseUuid);
-    return this.scheduleRepo.getByCourse(courseUuid);
+    const course = await this.courseRepo.get(courseUuid);
+    return this.scheduleRepo.getByCourse(course.uuid);
   }
 
   async enrollStudent(user: User, courseUuid: string, studentUuid: string): Promise<CourseEnrollment & { user?: User }> {
     const course = await this.courseRepo.get(courseUuid);
-    if (!this.canManage(user, course)) throw new ForbiddenError();
     const target = await this.userRepo.getByUuid(studentUuid);
     if (target.type !== "Student") throw new ForbiddenError("Only students can be enrolled");
-    const enrollment = await this.enrollmentRepo.enroll(courseUuid, studentUuid);
-    this.logger.log(`Student ${studentUuid} enrolled in ${courseUuid}`);
+    const selfEnrollment = user.type === "Student" && user.uuid === target.uuid;
+    if (!this.canManage(user, course) && !selfEnrollment) throw new ForbiddenError();
+    const enrollment = await this.enrollmentRepo.enroll(course.uuid, studentUuid);
+    this.logger.log(`Student ${studentUuid} enrolled in ${course.uuid}`);
     return { ...enrollment, user: new User(target.uuid, target.email, target.name, "", target.type, target.organizationId) };
   }
 
   async unenrollStudent(user: User, courseUuid: string, studentUuid: string): Promise<void> {
     const course = await this.courseRepo.get(courseUuid);
     if (!this.canManage(user, course)) throw new ForbiddenError();
-    await this.enrollmentRepo.unenroll(courseUuid, studentUuid);
+    await this.enrollmentRepo.unenroll(course.uuid, studentUuid);
   }
 
   async listEnrollments(user: User, courseUuid: string) {
     const course = await this.courseRepo.get(courseUuid);
     if (!this.canManage(user, course)) throw new ForbiddenError();
-    return this.enrollmentRepo.listByCourse(courseUuid);
+    return this.enrollmentRepo.listByCourse(course.uuid);
   }
 }
